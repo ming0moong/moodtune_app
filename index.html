@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MoodTune</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MoodTune" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Capture the mood</p>
+        <h1>MoodTune</h1>
+      </div>
+      <button id="themeToggle" class="icon-btn" aria-label="테마 전환">☾</button>
+    </header>
+
+    <main class="phone-frame">
+      <section id="screen-recommend" class="screen active">
+        <section class="hero-card glass">
+          <div class="hero-copy">
+            <p class="small-label">오늘의 무드</p>
+            <h2>사진을 올려봐.</h2>
+            <p class="subtext">어울리는 음악을 찾아줄게.</p>
+          </div>
+          <label class="upload-cta">
+            <input id="imageInput" type="file" accept="image/*" hidden />
+            <span>사진 선택</span>
+          </label>
+        </section>
+
+        <section class="preview-card card">
+          <div id="previewWrap" class="preview-wrap empty">
+            <img id="previewImage" alt="업로드한 사진 미리보기" />
+            <div id="emptyState" class="empty-state">
+              <div class="camera-icon">✦</div>
+              <p>사진을 올려봐</p>
+              <span>오늘의 분위기가 담긴 장면이면 충분해.</span>
+            </div>
+          </div>
+          <canvas id="analysisCanvas" hidden></canvas>
+        </section>
+
+        <section class="section card">
+          <div class="section-head">
+            <h3>어떤 분위기로 들을래?</h3>
+            <button id="clearGenres" class="text-btn">초기화</button>
+          </div>
+          <div id="genreChips" class="chips"></div>
+        </section>
+
+        <section class="section card">
+          <div class="section-head">
+            <h3>오늘의 무드</h3>
+            <button id="analyzeBtn" class="primary-btn">음악 찾기</button>
+          </div>
+          <div class="analysis-grid">
+            <div>
+              <p class="mini-title">무드 태그</p>
+              <div id="moodTags" class="chips tags"></div>
+            </div>
+            <div>
+              <p class="mini-title">사진 톤</p>
+              <div id="toneSummary" class="tone-box">아직 분석 전</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section card player-section" id="playerSection" hidden>
+          <div class="section-head section-head-stack">
+            <div>
+              <h3>지금 재생 중</h3>
+              <p class="section-sub" id="playerNowPlaying">원하는 곡을 눌러서 바로 들어봐.</p>
+            </div>
+            <div class="section-actions-wrap">
+              <button id="closePlayerBtn" class="text-btn">닫기</button>
+              <a id="playerOpenYoutubeBtn" class="primary-btn secondary link-like-btn" href="#" target="_blank" rel="noopener noreferrer">YouTube로 바로 열기</a>
+            </div>
+          </div>
+          <div class="player-shell audio-shell">
+            <div class="player-meta-card">
+              <div id="playerPreviewBadge" class="player-badge">preview</div>
+              <p id="playerStatusText" class="player-status">앱 안에서 바로 들어볼 수 있어.</p>
+            </div>
+            <audio id="previewAudio" controls preload="none"></audio>
+          </div>
+        </section>
+
+        <section class="section card">
+          <div class="section-head section-head-stack">
+            <div>
+              <h3>이 사진엔 이런 음악</h3>
+              <p class="section-sub">마음에 들면 담아두고, 스토리로 남겨봐.</p>
+            </div>
+            <div class="section-actions-wrap">
+              <button id="saveBtn" class="text-btn">컬렉션에 담기</button>
+              <button id="shareStoryBtn" class="primary-btn secondary">스토리로 저장</button>
+            </div>
+          </div>
+          <div id="recommendations" class="recommendations empty-list">
+            <p>사진을 올리고 음악을 찾으면 오늘 장면에 어울리는 곡이 차분하게 채워져.</p>
+          </div>
+        </section>
+      </section>
+
+      <section id="screen-collection" class="screen">
+        <section class="section card">
+          <div class="section-head">
+            <div>
+              <h3>컬렉션</h3>
+              <p class="section-sub">좋아했던 순간들을 다시 꺼내볼 수 있어.</p>
+            </div>
+            <button id="clearHistory" class="text-btn danger">전체 삭제</button>
+          </div>
+          <div id="historyList" class="history-list empty-list">
+            <p>아직 담아둔 음악이 없어.</p>
+          </div>
+        </section>
+      </section>
+
+      <section id="screen-settings" class="screen">
+        <section class="section card">
+          <div class="section-head">
+            <div>
+              <h3>설정</h3>
+              <p class="section-sub">취향에 맞게 가볍게 손봐줘.</p>
+            </div>
+          </div>
+          <div class="settings-list">
+            <div class="setting-item">
+              <div>
+                <strong>테마</strong>
+                <p>밝기만 바꾸고 분위기는 그대로</p>
+              </div>
+              <button id="themeModeBtn" class="link-btn">현재: 다크</button>
+            </div>
+            <div class="setting-item">
+              <div>
+                <strong>기본 장르</strong>
+                <p>처음 열었을 때 먼저 고를 장르</p>
+              </div>
+              <select id="defaultGenreSelect" class="select-input"></select>
+            </div>
+            <div class="setting-item">
+              <div>
+                <strong>스토리 비율</strong>
+                <p>스토리나 피드에 맞는 비율 선택</p>
+              </div>
+              <select id="storyRatioSelect" class="select-input">
+                <option value="9:16">9:16 스토리</option>
+                <option value="4:5">4:5 피드</option>
+              </select>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <nav class="tabbar glass">
+      <button class="tab active" data-tab="recommend">추천</button>
+      <button class="tab" data-tab="collection">컬렉션</button>
+      <button class="tab" data-tab="settings">설정</button>
+    </nav>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
